@@ -1,0 +1,19 @@
+import {useContext,useEffect,useState} from 'react';import {Link,useNavigate} from 'react-router-dom';import api,{errMsg} from '../api.js';import {Ctx} from '../ctx.js';import {ServiceCard,Stars,CAT_ICON,PK_CITIES} from '../ui.jsx';
+export default function Home(){
+ const {t,lang}=useContext(Ctx);const nav=useNavigate();const [cats,setCats]=useState([]),[pop,setPop]=useState([]),[prov,setProv]=useState([]),[revs,setRevs]=useState([]),[q,setQ]=useState(''),[err,setErr]=useState('');
+ useEffect(()=>{api.get('/categories').then(r=>setCats(r.data)).catch(e=>setErr(errMsg(e)));api.get('/services',{params:{popular:1}}).then(r=>setPop(r.data)).catch(()=>{});api.get('/providers',{params:{top:1}}).then(r=>setProv(r.data)).catch(()=>{});api.get('/reviews').then(r=>setRevs(r.data)).catch(()=>{})},[]);
+ const quick=['AC Repair','Plumber','Deep Cleaning','CCTV','Doctor','Tutor'];
+ return(<>
+ <section className="hero container"><div className="hero-txt"><span className="chip">🇵🇰 Pakistan bhar mein · 16+ shehar</span>
+  <h1>{lang==='ur'?t('hero'):<>Har Zaroorat Ka Hal,<br/><span className="grad">Ek Hi Jagah</span></>}</h1><p className="lead">{t('heroSub')}</p>
+  <form className="search" onSubmit={e=>{e.preventDefault();nav('/services?q='+encodeURIComponent(q))}}><span>🔍</span><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t('searchPh')}/><button className="btn">{t('search')}</button></form>
+  <div className="quick">{quick.map(x=><Link key={x} className="chip" to={'/services?q='+encodeURIComponent(x)}>{x}</Link>)}</div>
+  <div className="hstats"><div><b>27+</b><small>Services</small></div><div><b>50+</b><small>Verified pros</small></div><div><b>4.8★</b><small>Avg. rating</small></div></div></div>
+  <div className="collage"><img src="/images/cleaning.jpg" alt="Cleaning"/><img src="/images/ac_repair.jpg" alt="AC repair"/><img src="/images/homeinstall.jpg" alt="TV installation"/><img src="/images/homecare.jpg" alt="Laundry"/>
+   <div className="float f1 glass">✅ Verified professionals</div><div className="float f2 glass">⚡ Same-day booking</div></div></section>
+ <div className="marq"><div>{[...PK_CITIES,...PK_CITIES].map((c,i)=><span key={i}>◆ {c}</span>)}</div></div>
+ <section className="container sec"><h2>{t('popular')}</h2>{err&&<p className="err">Server se connect nahi ho paya: {err}. VITE_API_URL check karein.</p>}<div className="grid4">{pop.slice(0,8).map((s,i)=><ServiceCard key={s._id} s={s} i={i}/>)}</div></section>
+ <section className="container sec"><h2>{t('categories')}</h2><div className="grid3">{cats.map((c,i)=><Link key={c.key} to={'/services?cat='+c.key} style={{'--i':i}} className="card glass cat"><span>{CAT_ICON[c.key]}</span><b>{lang==='ur'?c.nameUr:c.name}</b><em>→</em></Link>)}</div></section>
+ <section className="container sec"><h2>{t('how')}</h2><div className="grid3">{[['1','📲',t('book'),t('bookDesc')],['2','✅',t('confirm'),t('confirmDesc')],['3','😌',t('relax'),t('relaxDesc')]].map((x,i)=><div key={x[0]} style={{'--i':i}} className="card glass step"><i>{x[0]}</i><span>{x[1]}</span><h3>{x[2]}</h3><p>{x[3]}</p></div>)}</div></section>
+ <section className="container sec"><h2>{t('topProviders')}</h2><div className="grid4">{prov.map((p,i)=><Link key={p._id} style={{'--i':i}} to={'/services/'+p.serviceSlug} className="card glass pcard"><div className="avatar">{p.name[0]}</div><b>{p.name}</b><small>{p.serviceSlug.replace(/-/g,' ')} · {p.city}</small><Stars v={p.rating}/><small>{p.experience} yrs · {p.ratingCount} reviews</small></Link>)}</div></section>
+ <section className="container sec"><h2>{t('reviews')}</h2><div className="grid3">{revs.map((r,i)=><div key={r._id} style={{'--i':i}} className="card glass pad"><Stars v={r.rating}/><p>“{r.comment}”</p><small><b>{r.customer?.name}</b>, {r.customer?.city} · {r.serviceName}</small></div>)}</div></section></>)}
